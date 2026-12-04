@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../widgets/task_tile.dart';
+import 'task_form_screen.dart';
 
 class TaskListScreen extends StatefulWidget {
   const TaskListScreen({super.key});
@@ -32,6 +33,33 @@ class _TaskListScreenState extends State<TaskListScreen> {
     ),
   ];
 
+  Future<void> _addTask() async {
+    final newTask = await Navigator.push<Task>(
+      context,
+      MaterialPageRoute(builder: (_) => const TaskFormScreen()),
+    );
+    if (newTask != null) {
+      setState(() => _tasks.add(newTask));
+    }
+  }
+
+  void _deleteTask(Task task) {
+    final index = _tasks.indexWhere((t) => t.id == task.id);
+    setState(() => _tasks.removeAt(index));
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('"${task.title}" supprimée'),
+        action: SnackBarAction(
+          label: 'Annuler',
+          onPressed: () {
+            setState(() => _tasks.insert(index, task));
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,8 +68,26 @@ class _TaskListScreenState extends State<TaskListScreen> {
           ? const Center(child: Text('Aucune tâche pour le moment'))
           : ListView.builder(
               itemCount: _tasks.length,
-              itemBuilder: (context, index) => TaskTile(task: _tasks[index]),
+              itemBuilder: (context, index) {
+                final task = _tasks[index];
+                return Dismissible(
+                  key: ValueKey(task.id),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    color: Colors.red,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  onDismissed: (_) => _deleteTask(task),
+                  child: TaskTile(task: task),
+                );
+              },
             ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _addTask,
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
