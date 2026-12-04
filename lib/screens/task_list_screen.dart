@@ -61,35 +61,37 @@ class TaskListScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: tasks.isEmpty
-          ? const Center(child: Text('Aucune tâche pour le moment'))
-          : ListView.builder(
-              itemCount: tasks.length,
-              itemBuilder: (context, index) {
-                final task = tasks[index];
-                return Dismissible(
-                  key: ValueKey(task.id),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    color: Colors.red,
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 20),
-                    child: const Icon(Icons.delete, color: Colors.white),
-                  ),
-                  onDismissed: (_) {
-                    context.read<TaskProvider>().remove(task.id);
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Tâche supprimée')),
+      body: provider.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : tasks.isEmpty
+              ? const Center(child: Text('Aucune tâche pour le moment'))
+              : ListView.builder(
+                  itemCount: tasks.length,
+                  itemBuilder: (context, index) {
+                    final task = tasks[index];
+                    return Dismissible(
+                      key: ValueKey(task.id),
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        color: Colors.red,
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 20),
+                        child: const Icon(Icons.delete, color: Colors.white),
+                      ),
+                      onDismissed: (_) {
+                        context.read<TaskProvider>().remove(task.id);
+                        ScaffoldMessenger.of(context).clearSnackBars();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Tâche supprimée')),
+                        );
+                      },
+                      child: TaskTile(
+                        task: task,
+                        onTap: () => _openForm(context, task: task),
+                      ),
                     );
                   },
-                  child: TaskTile(
-                    task: task,
-                    onTap: () => _openForm(context, task: task),
-                  ),
-                );
-              },
-            ),
+                ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(context),
         child: const Icon(Icons.add),

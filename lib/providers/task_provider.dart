@@ -1,31 +1,14 @@
 import 'package:flutter/foundation.dart';
 import '../models/task.dart';
+import '../services/storage_service.dart';
 
 class TaskProvider extends ChangeNotifier {
-  final List<Task> _tasks = [
-    Task(
-      id: '1',
-      title: 'Maquetter les écrans',
-      priority: Priority.high,
-      dueDate: DateTime(2026, 12, 1),
-    ),
-    Task(
-      id: '2',
-      title: 'Écrire le rapport',
-      priority: Priority.medium,
-      dueDate: DateTime(2026, 12, 20),
-    ),
-    Task(
-      id: '3',
-      title: 'Ranger le dépôt Git',
-      priority: Priority.low,
-      status: TaskStatus.done,
-      dueDate: DateTime(2026, 12, 30),
-    ),
-  ];
-
+  final StorageService _storage = StorageService();
+  final List<Task> _tasks = [];
   TaskStatus? _filter; // null = toutes les tâches
+  bool _isLoading = true;
 
+  bool get isLoading => _isLoading;
   TaskStatus? get filter => _filter;
   List<Task> get allTasks => List.unmodifiable(_tasks);
 
@@ -40,8 +23,23 @@ class TaskProvider extends ChangeNotifier {
   double get progress =>
       _tasks.isEmpty ? 0.0 : doneCount / _tasks.length;
 
+  /// Charge les tâches sauvegardées au démarrage.
+  Future<void> init() async {
+    final loaded = await _storage.load();
+    _tasks
+      ..clear()
+      ..addAll(loaded);
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  void _save() {
+    _storage.save(_tasks);
+  }
+
   void add(Task task) {
     _tasks.add(task);
+    _save();
     notifyListeners();
   }
 
@@ -49,11 +47,13 @@ class TaskProvider extends ChangeNotifier {
     final index = _tasks.indexWhere((t) => t.id == task.id);
     if (index == -1) return;
     _tasks[index] = task;
+    _save();
     notifyListeners();
   }
 
   void remove(String id) {
     _tasks.removeWhere((t) => t.id == id);
+    _save();
     notifyListeners();
   }
 
