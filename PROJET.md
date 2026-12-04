@@ -15,10 +15,10 @@
 | US11 | Thème clair/sombre | 3 |
 | US12 | Animations | 2 |
 
-## Kanban (fin du Sprint 3)
+## Kanban (fin du Sprint 4)
 | À faire | En cours | Terminé |
 |---------|----------|---------|
-| US7, US8, US10, US11, US12 | - | Sprint 0, US1, US2, US3, US4, US5, US6 |
+| US10, US11, US12 | - | Sprint 0, US1, US2, US3, US4, US5, US6, US7, US8 |
 
 ## Points par sprint
 | Sprint | Contenu | Points prévus | Points réalisés |
@@ -27,13 +27,16 @@
 | 1 | US1 : modèle et liste | 2 | 2 |
 | 2 | US2 : formulaire, US3 : suppression | 6 | 6 |
 | 3 | US4 : Provider, US5 : statuts, US6 : filtre et progression | 7 | 7 |
+| 4 | US7 : sauvegarde JSON, US8 : tests unitaires | 5 | 5 |
 
 ## Vélocité
 - Sprint 1 : 2 points
 - Sprint 2 : 6 points
 - Sprint 3 : 7 points
-- Total : 15 points
+- Sprint 4 : 5 points
+- Total : 20 points sur 30
 - Vélocité moyenne : 5 points par sprint
+- Reste à faire : 10 points (Sprint 5), soit environ 2 sprints à cette vitesse, ou 1 sprint plus chargé.
 
 ## Rétrospective Sprint 1
 - Ce qui a bien marché : la liste s'affiche sur l'émulateur, couleurs de priorité et date en retard.
@@ -47,5 +50,10 @@
 
 ## Rétrospective Sprint 3
 - Ce qui a bien marché : Provider, filtres et barre de progression mis à jour automatiquement.
-- Ce qui a posé problème : à compléter.
-- À améliorer : à compléter.
+- Ce qui a posé problème : bien distinguer context.watch (lire) et context.read (agir).
+- À améliorer : relire les notions du sprint avant de coder.
+
+## Rétrospective Sprint 4
+- Ce qui a bien marché : les tâches sont conservées après un redémarrage complet, 4 tests unitaires passent.
+- Ce qui a posé problème : le tag sprint-4 avait été posé avant le commit, il a fallu le déplacer.
+- À améliorer : faire le commit avant de poser le tag.
