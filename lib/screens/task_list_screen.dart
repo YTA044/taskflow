@@ -1,36 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../app_routes.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
 import '../widgets/progress_header.dart';
 import '../widgets/task_tile.dart';
-import 'task_form_screen.dart';
 
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
 
-  Future<void> _openForm(BuildContext context, {Task? task}) async {
+  Future<void> _openForm(BuildContext context) async {
     final provider = context.read<TaskProvider>();
-    final result = await Navigator.push<Task>(
+    final result = await Navigator.pushNamed<Task>(
       context,
-      MaterialPageRoute(builder: (_) => TaskFormScreen(task: task)),
+      AppRoutes.form,
     );
-    if (result == null) return;
-    if (task == null) {
-      provider.add(result);
-    } else {
-      provider.update(result);
-    }
+    if (result != null) provider.add(result);
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TaskProvider>();
     final tasks = provider.tasks;
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('TaskFlow'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(110),
           child: Column(
@@ -73,10 +75,10 @@ class TaskListScreen extends StatelessWidget {
                       key: ValueKey(task.id),
                       direction: DismissDirection.endToStart,
                       background: Container(
-                        color: Colors.red,
+                        color: scheme.error,
                         alignment: Alignment.centerRight,
                         padding: const EdgeInsets.only(right: 20),
-                        child: const Icon(Icons.delete, color: Colors.white),
+                        child: Icon(Icons.delete, color: scheme.onError),
                       ),
                       onDismissed: (_) {
                         context.read<TaskProvider>().remove(task.id);
@@ -87,7 +89,11 @@ class TaskListScreen extends StatelessWidget {
                       },
                       child: TaskTile(
                         task: task,
-                        onTap: () => _openForm(context, task: task),
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.detail,
+                          arguments: task.id,
+                        ),
                       ),
                     );
                   },

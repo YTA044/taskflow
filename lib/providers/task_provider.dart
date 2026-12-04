@@ -23,7 +23,14 @@ class TaskProvider extends ChangeNotifier {
   double get progress =>
       _tasks.isEmpty ? 0.0 : doneCount / _tasks.length;
 
-  /// Charge les tâches sauvegardées au démarrage.
+  /// Retrouve une tâche par son id (null si elle n'existe plus).
+  Task? findById(String id) {
+    for (final t in _tasks) {
+      if (t.id == id) return t;
+    }
+    return null;
+  }
+
   Future<void> init() async {
     final loaded = await _storage.load();
     _tasks

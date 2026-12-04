@@ -3,22 +3,12 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
+import 'priority_dot.dart';
 
 class TaskTile extends StatelessWidget {
   final Task task;
   final VoidCallback? onTap;
   const TaskTile({super.key, required this.task, this.onTap});
-
-  Color _priorityColor() {
-    switch (task.priority) {
-      case Priority.low:
-        return Colors.green;
-      case Priority.medium:
-        return Colors.orange;
-      case Priority.high:
-        return Colors.red;
-    }
-  }
 
   IconData _statusIcon() {
     switch (task.status) {
@@ -34,9 +24,11 @@ class TaskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final done = task.status == TaskStatus.done;
+    final scheme = Theme.of(context).colorScheme;
+
     return ListTile(
       onTap: onTap,
-      leading: CircleAvatar(radius: 8, backgroundColor: _priorityColor()),
+      leading: PriorityDot(task: task, radius: 8),
       title: Text(
         task.title,
         style: TextStyle(
@@ -45,10 +37,15 @@ class TaskTile extends StatelessWidget {
       ),
       subtitle: Text(
         '${task.status.label} · échéance ${DateFormat('dd/MM/yyyy').format(task.dueDate)}',
-        style: TextStyle(color: task.isOverdue ? Colors.red : null),
+        style: TextStyle(color: task.isOverdue ? scheme.error : null),
       ),
       trailing: IconButton(
-        icon: Icon(_statusIcon()),
+        icon: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          transitionBuilder: (child, animation) =>
+              ScaleTransition(scale: animation, child: child),
+          child: Icon(_statusIcon(), key: ValueKey(task.status)),
+        ),
         onPressed: () => context.read<TaskProvider>().changeStatus(task),
       ),
     );
