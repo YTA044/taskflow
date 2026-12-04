@@ -11,14 +11,16 @@
 | US6 | Filtre par statut + barre de progression | 3 |
 | US7 | Sauvegarde locale (JSON) | 3 |
 | US8 | Tests unitaires | 2 |
-| US10 | Détail, routes nommées, confirmation | 5 |
+| US10 | Détail, routes nommées, confirmation de suppression | 5 |
 | US11 | Thème clair/sombre | 3 |
 | US12 | Animations | 2 |
 
-## Kanban (fin du Sprint 4)
+## Kanban (fin du Sprint 5)
 | À faire | En cours | Terminé |
 |---------|----------|---------|
-| US10, US11, US12 | - | Sprint 0, US1, US2, US3, US4, US5, US6, US7, US8 |
+| - | - | Sprint 0, US1, US2, US3, US4, US5, US6, US7, US8, US10, US11, US12 |
+
+Le Sprint 6 (recherche, responsive, tests de widgets) n'est pas réalisé : il n'était pas demandé.
 
 ## Points par sprint
 | Sprint | Contenu | Points prévus | Points réalisés |
@@ -28,15 +30,16 @@
 | 2 | US2 : formulaire, US3 : suppression | 6 | 6 |
 | 3 | US4 : Provider, US5 : statuts, US6 : filtre et progression | 7 | 7 |
 | 4 | US7 : sauvegarde JSON, US8 : tests unitaires | 5 | 5 |
+| 5 | US10 : détail et routes nommées, US11 : thème, US12 : animations | 10 | 10 |
 
 ## Vélocité
 - Sprint 1 : 2 points
 - Sprint 2 : 6 points
 - Sprint 3 : 7 points
 - Sprint 4 : 5 points
-- Total : 20 points sur 30
-- Vélocité moyenne : 5 points par sprint
-- Reste à faire : 10 points (Sprint 5), soit environ 2 sprints à cette vitesse, ou 1 sprint plus chargé.
+- Sprint 5 : 10 points
+- Total : 30 points sur 30
+- Vélocité moyenne : 6 points par sprint
 
 ## Rétrospective Sprint 1
 - Ce qui a bien marché : la liste s'affiche sur l'émulateur, couleurs de priorité et date en retard.
@@ -57,3 +60,8 @@
 - Ce qui a bien marché : les tâches sont conservées après un redémarrage complet, 4 tests unitaires passent.
 - Ce qui a posé problème : le tag sprint-4 avait été posé avant le commit, il a fallu le déplacer.
 - À améliorer : faire le commit avant de poser le tag.
+
+## Rétrospective Sprint 5
+- Ce qui a bien marché : page de détail, routes nommées, confirmation de suppression, thème clair/sombre conservé et animations.
+- Ce qui a posé problème : sprint le plus chargé (10 points), beaucoup de fichiers modifiés en même temps.
+- À améliorer : découper un gros sprint en deux pour mieux lisser la vélocité.
