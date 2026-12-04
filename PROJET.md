@@ -3,42 +3,49 @@
 ## Backlog (points)
 | US | Description | Points |
 |----|-------------|--------|
-| US1 | Liste des tâches | 2 |
-| US2 | Ajouter une tâche | 3 |
-| US3 | Supprimer une tâche | 3 |
-| US4 | Changer le statut | 2 |
-| US5 | Détail d'une tâche | 2 |
-| US6 | Modifier une tâche | 3 |
-| US7 | Filtrer les tâches | 3 |
-| US8 | Barre de progression | 2 |
-| US10 | Persistance (stockage local) | 5 |
+| US1 | Modèle et liste des tâches | 2 |
+| US2 | Formulaire : ajouter / modifier une tâche | 3 |
+| US3 | Supprimer une tâche (balayage) | 3 |
+| US4 | État partagé (Provider) | 2 |
+| US5 | Changer le statut d'une tâche | 2 |
+| US6 | Filtre par statut + barre de progression | 3 |
+| US7 | Sauvegarde locale (JSON) | 3 |
+| US8 | Tests unitaires | 2 |
+| US10 | Détail, routes nommées, confirmation | 5 |
 | US11 | Thème clair/sombre | 3 |
 | US12 | Animations | 2 |
 
-## Kanban (fin du Sprint 2)
+## Kanban (fin du Sprint 3)
 | À faire | En cours | Terminé |
 |---------|----------|---------|
-| US4, US5, US6, US7, US8, US10, US11, US12 | - | Sprint 0 (projet, dépendances, Git), US1, US2, US3 |
+| US7, US8, US10, US11, US12 | - | Sprint 0, US1, US2, US3, US4, US5, US6 |
 
 ## Points par sprint
 | Sprint | Contenu | Points prévus | Points réalisés |
 |--------|---------|---------------|-----------------|
 | 0 | Préparation (projet, dépôt GitHub, dépendances) | - | - |
-| 1 | US1 : liste des tâches | 2 | 2 |
-| 2 | US2 : ajouter une tâche, US3 : supprimer une tâche | 6 | 6 |
+| 1 | US1 : modèle et liste | 2 | 2 |
+| 2 | US2 : formulaire, US3 : suppression | 6 | 6 |
+| 3 | US4 : Provider, US5 : statuts, US6 : filtre et progression | 7 | 7 |
 
 ## Vélocité
 - Sprint 1 : 2 points
 - Sprint 2 : 6 points
-- Total : 8 points sur 30
-- Vélocité moyenne : 4 points par sprint
+- Sprint 3 : 7 points
+- Total : 15 points
+- Vélocité moyenne : 5 points par sprint
 
 ## Rétrospective Sprint 1
-- Ce qui a bien marché : la liste s'affiche sur l'émulateur, les couleurs de priorité et la date en retard fonctionnent.
-- Ce qui a posé problème : Mode développeur Windows à activer, connexion au bon compte GitHub (YTA044).
+- Ce qui a bien marché : la liste s'affiche sur l'émulateur, couleurs de priorité et date en retard.
+- Ce qui a posé problème : Mode développeur Windows, connexion au bon compte GitHub (YTA044).
 - À améliorer : tester sur l'émulateur dès le début de chaque sprint.
 
 ## Rétrospective Sprint 2
-- Ce qui a bien marché : le formulaire avec validation du titre, l'ajout d'une tâche et la suppression par glissement avec le bouton Annuler.
-- Ce qui a posé problème : à compléter après les tests.
+- Ce qui a bien marché : formulaire avec validation, ajout, suppression par balayage.
+- Ce qui a posé problème : la modification et la règle des 3 caractères avaient été oubliées, ajoutées au Sprint 3.
+- À améliorer : relire l'énoncé du TP avant de coder chaque sprint.
+
+## Rétrospective Sprint 3
+- Ce qui a bien marché : Provider, filtres et barre de progression mis à jour automatiquement.
+- Ce qui a posé problème : à compléter.
 - À améliorer : à compléter.

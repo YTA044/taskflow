@@ -3,7 +3,8 @@ import 'package:intl/intl.dart';
 import '../models/task.dart';
 
 class TaskFormScreen extends StatefulWidget {
-  const TaskFormScreen({super.key});
+  final Task? task; // null = création, sinon modification
+  const TaskFormScreen({super.key, this.task});
 
   @override
   State<TaskFormScreen> createState() => _TaskFormScreenState();
@@ -11,15 +12,25 @@ class TaskFormScreen extends StatefulWidget {
 
 class _TaskFormScreenState extends State<TaskFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _descController = TextEditingController();
-  Priority _priority = Priority.medium;
-  DateTime _dueDate = DateTime.now();
+  late final TextEditingController _titleCtrl;
+  late final TextEditingController _descCtrl;
+  late Priority _priority;
+  late DateTime _dueDate;
+
+  @override
+  void initState() {
+    super.initState();
+    final t = widget.task;
+    _titleCtrl = TextEditingController(text: t?.title ?? '');
+    _descCtrl = TextEditingController(text: t?.description ?? '');
+    _priority = t?.priority ?? Priority.medium;
+    _dueDate = t?.dueDate ?? DateTime.now();
+  }
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _descController.dispose();
+    _titleCtrl.dispose();
+    _descCtrl.dispose();
     super.dispose();
   }
 
@@ -35,22 +46,35 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     }
   }
 
-  void _save() {
+  void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final task = Task(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      title: _titleController.text.trim(),
-      description: _descController.text.trim(),
-      priority: _priority,
-      dueDate: _dueDate,
-    );
+    final Task task;
+    if (widget.task == null) {
+      task = Task(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        title: _titleCtrl.text.trim(),
+        description: _descCtrl.text.trim(),
+        priority: _priority,
+        dueDate: _dueDate,
+      );
+    } else {
+      task = widget.task!.copyWith(
+        title: _titleCtrl.text.trim(),
+        description: _descCtrl.text.trim(),
+        priority: _priority,
+        dueDate: _dueDate,
+      );
+    }
     Navigator.pop(context, task);
   }
 
   @override
   Widget build(BuildContext context) {
+    final isEdit = widget.task != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouvelle tâche')),
+      appBar: AppBar(
+        title: Text(isEdit ? 'Modifier la tâche' : 'Nouvelle tâche'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -58,21 +82,21 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           child: ListView(
             children: [
               TextFormField(
-                controller: _titleController,
+                controller: _titleCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Titre',
                   border: OutlineInputBorder(),
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Le titre est obligatoire';
-                  }
+                validator: (v) {
+                  final value = v?.trim() ?? '';
+                  if (value.isEmpty) return 'Le titre est obligatoire';
+                  if (value.length < 3) return '3 caractères minimum';
                   return null;
                 },
               ),
               const SizedBox(height: 16),
               TextFormField(
-                controller: _descController,
+                controller: _descCtrl,
                 maxLines: 3,
                 decoration: const InputDecoration(
                   labelText: 'Description',
@@ -107,7 +131,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: _save,
+                onPressed: _submit,
                 child: const Text('Enregistrer'),
               ),
             ],

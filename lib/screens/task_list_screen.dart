@@ -1,75 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/task.dart';
+import '../providers/task_provider.dart';
+import '../widgets/progress_header.dart';
 import '../widgets/task_tile.dart';
 import 'task_form_screen.dart';
 
-class TaskListScreen extends StatefulWidget {
+class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
 
-  @override
-  State<TaskListScreen> createState() => _TaskListScreenState();
-}
-
-class _TaskListScreenState extends State<TaskListScreen> {
-  final List<Task> _tasks = [
-    Task(
-      id: '1',
-      title: 'Maquetter les écrans',
-      priority: Priority.high,
-      dueDate: DateTime(2026, 12, 1),
-    ),
-    Task(
-      id: '2',
-      title: 'Écrire le rapport',
-      priority: Priority.medium,
-      dueDate: DateTime(2026, 12, 20),
-    ),
-    Task(
-      id: '3',
-      title: 'Ranger le dépôt Git',
-      priority: Priority.low,
-      status: TaskStatus.done,
-      dueDate: DateTime(2026, 12, 30),
-    ),
-  ];
-
-  Future<void> _addTask() async {
-    final newTask = await Navigator.push<Task>(
+  Future<void> _openForm(BuildContext context, {Task? task}) async {
+    final provider = context.read<TaskProvider>();
+    final result = await Navigator.push<Task>(
       context,
-      MaterialPageRoute(builder: (_) => const TaskFormScreen()),
+      MaterialPageRoute(builder: (_) => TaskFormScreen(task: task)),
     );
-    if (newTask != null) {
-      setState(() => _tasks.add(newTask));
+    if (result == null) return;
+    if (task == null) {
+      provider.add(result);
+    } else {
+      provider.update(result);
     }
-  }
-
-  void _deleteTask(Task task) {
-    final index = _tasks.indexWhere((t) => t.id == task.id);
-    setState(() => _tasks.removeAt(index));
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('"${task.title}" supprimée'),
-        action: SnackBarAction(
-          label: 'Annuler',
-          onPressed: () {
-            setState(() => _tasks.insert(index, task));
-          },
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<TaskProvider>();
+    final tasks = provider.tasks;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('TaskFlow')),
-      body: _tasks.isEmpty
+      appBar: AppBar(
+        title: const Text('TaskFlow'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(110),
+          child: Column(
+            children: [
+              const ProgressHeader(),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Toutes'),
+                      selected: provider.filter == null,
+                      onSelected: (_) => provider.setFilter(null),
+                    ),
+                    for (final status in TaskStatus.values) ...[
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text(status.label),
+                        selected: provider.filter == status,
+                        onSelected: (_) => provider.setFilter(status),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      body: tasks.isEmpty
           ? const Center(child: Text('Aucune tâche pour le moment'))
           : ListView.builder(
-              itemCount: _tasks.length,
+              itemCount: tasks.length,
               itemBuilder: (context, index) {
-                final task = _tasks[index];
+                final task = tasks[index];
                 return Dismissible(
                   key: ValueKey(task.id),
                   direction: DismissDirection.endToStart,
@@ -79,13 +76,22 @@ class _TaskListScreenState extends State<TaskListScreen> {
                     padding: const EdgeInsets.only(right: 20),
                     child: const Icon(Icons.delete, color: Colors.white),
                   ),
-                  onDismissed: (_) => _deleteTask(task),
-                  child: TaskTile(task: task),
+                  onDismissed: (_) {
+                    context.read<TaskProvider>().remove(task.id);
+                    ScaffoldMessenger.of(context).clearSnackBars();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Tâche supprimée')),
+                    );
+                  },
+                  child: TaskTile(
+                    task: task,
+                    onTap: () => _openForm(context, task: task),
+                  ),
                 );
               },
             ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _addTask,
+        onPressed: () => _openForm(context),
         child: const Icon(Icons.add),
       ),
     );
